@@ -1,0 +1,300 @@
+### ================================================
+### תקשורת בין שירותים - בדיקות מלאות
+### ================================================
+
+### ================================================
+### Medical Service - יצירה ושליפה
+### ================================================
+
+### יצירת תרופה ראשונה
+POST http://localhost:8081/api/medications
+Content-Type: application/json
+
+{
+  "name": "Acamol",
+  "description": "Pain Relief and Fever Reducer",
+  "price": 25.5
+}
+
+### יצירת תרופה שנייה
+POST http://localhost:8081/api/medications
+Content-Type: application/json
+
+{
+  "name": "Aspirin",
+  "description": "Blood Thinner",
+  "price": 15.0
+}
+
+### קבלת כל התרופות
+GET http://localhost:8081/api/medications
+
+### קבלת תרופה לפי ID (שנה את ה-ID)
+GET http://localhost:8081/api/medications/YOUR_MEDICATION_ID
+
+### ================================================
+### Inventory Service - ניהול מלאי
+### ================================================
+
+### הוספת Acamol למלאי
+POST http://localhost:8083/api/inventory
+Content-Type: application/json
+
+{
+  "medicationId": "MEDICATION_ID_FROM_MEDICAL_SERVICE",
+  "medicationName": "Acamol2",
+  "quantity": 1000,
+  "minQuantity": 100,
+  "expiryDate": "2025-12-31",
+  "location": "Shelf A1"
+}
+
+### הוספת Aspirin למלאי
+POST http://localhost:8083/api/inventory
+Content-Type: application/json
+
+{
+  "medicationId": "ANOTHER_MEDICATION_ID",
+  "medicationName": "Aspirin",
+  "quantity": 500,
+  "minQuantity": 50,
+  "expiryDate": "2026-06-30",
+  "location": "Shelf B2"
+}
+
+### קבלת כל פריטי המלאי
+GET http://localhost:8083/api/inventory
+
+### קבלת פריט מלאי לפי ID
+GET http://localhost:8083/api/inventory/1
+
+### קבלת פריט לפי Medication ID
+GET http://localhost:8083/api/inventory/medication/YOUR_MEDICATION_ID
+
+### בדיקת זמינות תרופה
+GET http://localhost:8083/api/inventory/check-availability/YOUR_MEDICATION_ID?quantity=50
+
+### חיפוש תרופה לפי שם
+GET http://localhost:8083/api/inventory/search?name=Acamol
+
+### קבלת פריטים במלאי נמוך
+GET http://localhost:8083/api/inventory/low-stock
+
+### קבלת פריטים עם תוקף קצר
+GET http://localhost:8083/api/inventory/expiring-inDays?days=30
+
+### קבלת פריטים פג תוקף לפני
+GET http://localhost:8083/api/inventory/expiring-before?date=2025-12-01
+
+
+### קבלת פריטים לפי מיקום
+GET http://localhost:8083/api/inventory/location/Shelf A1
+
+### עדכון כמות במלאי
+PUT http://localhost:8083/api/inventory/1?quantityChange=-10
+Content-Type: application/json
+
+{
+  "reason": "Dispensed to patient"
+}
+
+### הפחתת מלאי ישירות
+POST http://localhost:8083/api/inventory/reduce-stock/YOUR_MEDICATION_ID?quantity=5
+
+### ================================================
+### Appointment Service - קביעת תורים
+### ================================================
+
+### קביעת תור עם תרופה אחת
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "691e1ac8978b7abad1217c37",
+      "name": "Acamol",
+      "quantity": 2
+    }
+  ]
+}
+
+### קביעת תור עם מספר תרופות
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "691e1ac8978b7abad1217c37",
+      "name": "Acamol",
+      "quantity": 2
+    },
+    {
+      "medicationId": "691e214cc142785a6f230e78",
+      "name": "Aspirin",
+      "quantity": 1
+    }
+  ]
+}
+
+### ================================================
+### תרחיש מלא - הצלחה
+### ================================================
+
+### שלב 1: יצירת תרופה חדשה
+POST http://localhost:8081/api/medications
+Content-Type: application/json
+
+{
+  "name": "Ibuprofen",
+  "description": "Anti-inflammatory",
+  "price": 30.0
+}
+
+### שלב 2: רשום את ה-ID שהתקבל ממעלה
+### SAVE_THIS_ID: _________________________
+
+### שלב 3: הוספת התרופה למלאי
+POST http://localhost:8083/api/inventory
+Content-Type: application/json
+
+{
+  "medicationId": "691e7e3c33c9e1c62f8c830b",
+  "medicationName": "Ibuprofen",
+  "quantity": 750,
+  "minQuantity": 75,
+  "expiryDate": "2026-03-15",
+  "location": "Shelf C3"
+}
+
+### שלב 4: בדיקת זמינות
+GET http://localhost:8083/api/inventory/check-availability/691e7e3c33c9e1c62f8c830b?quantity=10
+
+### שלב 5: קביעת תור
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "691e7e3c33c9e1c62f8c830b",
+      "name": "Ibuprofen",
+      "quantity": 3
+    }
+  ]
+}
+
+### שלב 6: בדיקת מלאי לאחר התור
+GET http://localhost:8083/api/inventory/medication/PUT_YOUR_MEDICATION_ID_HERE
+
+### ================================================
+### תרחישי שגיאה - לבדיקת טיפול בשגיאות
+### ================================================
+
+### תרחיש 1: תרופה לא קיימת במערכת
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "non_existing_medication_123",
+      "name": "Fake Medicine",
+      "quantity": 1
+    }
+  ]
+}
+
+### תרחיש 2: אין מספיק במלאי
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "YOUR_MEDICATION_ID",
+      "name": "Acamol",
+      "quantity": 99999
+    }
+  ]
+}
+
+### תרחיש 3: תרופה קיימת אבל לא במלאי
+### קודם צור תרופה חדשה ללא מלאי
+POST http://localhost:8081/api/medications
+Content-Type: application/json
+
+{
+  "name": "New Medicine",
+  "description": "Test",
+  "price": 10.0
+}
+
+### עכשיו נסה לקבוע תור עם התרופה הזו (ללא מלאי)
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "THE_NEW_MEDICATION_ID",
+      "name": "New Medicine",
+      "quantity": 1
+    }
+  ]
+}
+
+### ================================================
+### בדיקות נוספות למלאי
+### ================================================
+
+### עדכון פרטי פריט מלאי
+PUT http://localhost:8083/api/inventory/1
+Content-Type: application/json
+
+{
+  "medicationId": "YOUR_MEDICATION_ID",
+  "medicationName": "Acamol Updated",
+  "quantity": 900,
+  "minQuantity": 120,
+  "expiryDate": "2026-01-01",
+  "location": "Shelf A2"
+}
+
+### מחיקת פריט מלאי
+DELETE http://localhost:8083/api/inventory/1
+
+### ================================================
+### בדיקת Eureka - וידוא רישום שירותים
+### ================================================
+
+### בדיקת Eureka Dashboard
+GET http://localhost:8761
+
+### ================================================
+### סיכום נקודות חשובות
+### ================================================
+
+# 1. וודא שכל השירותים רצים:
+#    - Eureka Server (8761)
+#    - Medical Service (8081)
+#    - Inventory Service (8083)
+#    - Appointment Service (8082)
+
+# 2. סדר פעולות:
+#    a. צור תרופה ב-Medical Service
+#    b. שמור את ה-ID שמתקבל
+#    c. הוסף את התרופה למלאי ב-Inventory Service
+#    d. קבע תור ב-Appointment Service
+
+# 3. בדיקת תקשורת:
+#    - Appointment Service שואל את Medical Service אם התרופה קיימת
+#    - Appointment Service בודק ב-Inventory Service אם יש מלאי
+#    - Appointment Service מפחית מלאי ב-Inventory Service
+#    - רק אחרי כל זה נשמר התור
+
+# 4. טיפול בשגיאות:
+#    - אם התרופה לא קיימת - שגיאה מ-Medical Service
+#    - אם אין מלאי - שגיאה מ-Inventory Service
+#    - אם יש בעיית תקשורת - שגיאת רשת

@@ -1,0 +1,150 @@
+### ===============================
+### Medical Service - בדיקות
+### ===============================
+
+### 1. יצירת תרופה חדשה
+POST http://localhost:8081/api/medications
+Content-Type: application/json
+
+{
+  "name": "Acamol",
+  "description": "Pain Relief and Fever Reducer",
+  "price": 25.5
+}
+
+### 2. קבלת כל התרופות
+GET http://localhost:8081/api/medications
+
+### 3. קבלת תרופה לפי ID (החלף ב-ID האמיתי מהתגובה)
+GET http://localhost:8081/api/medications/691e1ac8978b7abad1217c37
+
+### ===============================
+### Inventory Service - בדיקות
+### ===============================
+
+### 4. הוספת פריט למלאי
+POST http://localhost:8083/api/inventory
+Content-Type: application/json
+
+{
+  "medicationId": "691e1ac8978b7abad1217c37",
+  "medicationName": "Acamol",
+  "quantity": 1000,
+  "minQuantity": 100,
+  "expiryDate": "2025-12-31",
+  "location": "Shelf A1"
+}
+
+### 5. בדיקת זמינות תרופה
+GET http://localhost:8083/api/inventory/check-availability/691e1ac8978b7abad1217c37?quantity=50
+
+### 6. קבלת פריט לפי ID
+GET http://localhost:8083/api/inventory/1
+
+### 7. הפחתת מלאי
+POST http://localhost:8083/api/inventory/reduce-stock/691e1ac8978b7abad1217c37?quantity=10
+
+### ===============================
+### Appointment Service - בדיקות
+### ===============================
+
+### 8. קביעת תור עם תרופות
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "691e1ac8978b7abad1217c37",
+      "name": "Acamol",
+      "quantity": 2
+    }
+  ]
+}
+
+### ===============================
+### תרחישי בדיקה מלאים
+### ===============================
+
+### תרחיש 1: זרימה מלאה - הצלחה
+### שלב א: יצירת תרופה
+POST http://localhost:8081/api/medications
+Content-Type: application/json
+
+{
+  "name": "Aspirin",
+  "description": "Blood thinner",
+  "price": 15.0
+}
+
+### שלב ב: הוספה למלאי (החלף medication ID)
+POST http://localhost:8083/api/inventory
+Content-Type: application/json
+
+{
+  "medicationId": "YOUR_MEDICATION_ID_HERE",
+  "medicationName": "Aspirin",
+  "quantity": 500,
+  "minQuantity": 50,
+  "expiryDate": "2026-06-30",
+  "location": "Shelf B2"
+}
+
+### שלב ג: קביעת תור
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "YOUR_MEDICATION_ID_HERE",
+      "name": "Aspirin",
+      "quantity": 3
+    }
+  ]
+}
+
+### ===============================
+### בדיקות שגיאה
+### ===============================
+
+### תרחיש שגיאה 1: תרופה לא קיימת בקטלוג
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "non_existing_id_12345",
+      "name": "Fake Medicine",
+      "quantity": 1
+    }
+  ]
+}
+
+### תרחיש שגיאה 2: אין מספיק במלאי
+POST http://localhost:8082/api/appointments
+Content-Type: application/json
+
+{
+  "appointmentMedicationsDTOs": [
+    {
+      "medicationId": "691e1ac8978b7abad1217c37",
+      "name": "Acamol",
+      "quantity": 9999
+    }
+  ]
+}
+
+### ===============================
+### מעקב אחר מלאי
+### ===============================
+
+### בדיקת מלאי נמוך
+GET http://localhost:8083/api/inventory/low-stock
+
+### בדיקת תרופות בתוקף קצר
+GET http://localhost:8083/api/inventory/expiring?days=60
+
+### חיפוש תרופה
+GET http://localhost:8083/api/inventory/search?name=Acamol
